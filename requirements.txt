@@ -1,0 +1,6 @@
+flask
+flask-sqlalchemy
+bcrypt
+pyjwt
+pyotp
+qrcode[pil]

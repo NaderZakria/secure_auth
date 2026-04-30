@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Profile — SecureAuth</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e1a;--panel:#0f1629;--border:#1e3a5f;--accent:#7b2fff;--accent2:#00d4ff;--success:#00ff88;--error:#ff3860;--text:#c8d8f0;--muted:#4a6080;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:36px 20px;
+    background-image:radial-gradient(ellipse at 50% 10%,rgba(123,47,255,.06) 0%,transparent 50%);}
+  nav{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 24px;margin-bottom:32px;}
+  .nav-logo{font-family:'Share Tech Mono';font-size:12px;color:var(--accent);letter-spacing:2px;}
+  a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;
+    letter-spacing:1px;transition:color .2s;}
+  a:hover{color:var(--accent2);}
+  h1{font-size:30px;font-weight:700;letter-spacing:2px;
+    background:linear-gradient(135deg,#7b2fff,#00d4ff);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+  .sub{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:28px;}
+  .avatar{width:72px;height:72px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px;}
+  .panel{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--border);
+    border-radius:16px;padding:32px;}
+  .panel h2{font-size:14px;letter-spacing:2px;color:var(--accent);margin-bottom:20px;}
+  .row{display:flex;justify-content:space-between;padding:12px 0;
+    border-bottom:1px solid rgba(30,58,95,.5);font-size:14px;}
+  .row:last-child{border-bottom:none;}
+  .key{color:var(--muted);font-family:'Share Tech Mono';font-size:11px;letter-spacing:1px;}
+  .role-badge{padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+  .r-admin  {background:rgba(255,56,96,.15);color:#ff3860;border:1px solid rgba(255,56,96,.3);}
+  .r-manager{background:rgba(255,165,0,.15);color:#ffa500;border:1px solid rgba(255,165,0,.3);}
+  .r-user   {background:rgba(0,212,255,.15);color:#00d4ff;border:1px solid rgba(0,212,255,.3);}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-logo">// profile</span>
+  <a href="/dashboard">← Dashboard</a>
+</nav>
+
+<h1>MY PROFILE</h1>
+<p class="sub">// account information</p>
+
+<div class="panel">
+  <div class="avatar">👤</div>
+  <h2>⬡ ACCOUNT DETAILS</h2>
+  <div class="row"><span class="key">id</span><span id="p-id">—</span></div>
+  <div class="row"><span class="key">username</span><span id="p-name" style="font-weight:700;font-size:16px">—</span></div>
+  <div class="row"><span class="key">email</span><span id="p-email" style="font-family:'Share Tech Mono';font-size:12px">—</span></div>
+  <div class="row"><span class="key">role</span><span id="p-role">—</span></div>
+  <div class="row"><span class="key">2fa</span><span style="color:var(--success)">✓ Enabled</span></div>
+  <div class="row"><span class="key">auth</span><span style="color:var(--success)">✓ JWT Active</span></div>
+</div>
+
+<script>
+const token = localStorage.getItem('token') || '';
+if (!token) window.location.href = '/';
+
+fetch('/api/profile', { headers: {'Authorization': 'Bearer ' + token} })
+  .then(r => r.json())
+  .then(d => {
+    if (d.error) { window.location.href = '/'; return; }
+    document.getElementById('p-id').textContent   = '#' + d.id;
+    document.getElementById('p-name').textContent = d.username;
+    document.getElementById('p-email').textContent= d.email;
+    const rc = {admin:'r-admin', manager:'r-manager', user:'r-user'};
+    document.getElementById('p-role').innerHTML =
+      `<span class="role-badge ${rc[d.role]||'r-user'}">${d.role}</span>`;
+  });
+</script>
+</body>
+</html>

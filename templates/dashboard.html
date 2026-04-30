@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard — SecureAuth</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e1a;--panel:#0f1629;--border:#1e3a5f;--accent:#00d4ff;--accent2:#7b2fff;--success:#00ff88;--error:#ff3860;--text:#c8d8f0;--muted:#4a6080;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:36px 20px;
+    background-image:radial-gradient(ellipse at 20% 20%,rgba(0,212,255,.04) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 80%,rgba(123,47,255,.04) 0%,transparent 50%);}
+  nav{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:14px 24px;margin-bottom:32px;}
+  .nav-logo{font-family:'Share Tech Mono';font-size:12px;color:var(--accent);letter-spacing:2px;}
+  .nav-links{display:flex;gap:16px;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:1px;
+    font-weight:600;transition:color .2s;}
+  .nav-links a:hover{color:var(--accent);}
+  .logout-btn{background:none;border:1px solid var(--error);color:var(--error);
+    padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Rajdhani';
+    font-size:13px;transition:all .2s;}
+  .logout-btn:hover{background:var(--error);color:#fff;}
+  h1{font-size:30px;font-weight:700;letter-spacing:2px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+  .sub{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:28px;}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:720px;margin-bottom:24px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:22px;text-align:center;transition:border-color .2s;}
+  .card:hover{border-color:var(--accent);}
+  .card .icon{font-size:26px;margin-bottom:8px;}
+  .card .lbl{font-size:10px;letter-spacing:2px;color:var(--muted);font-family:'Share Tech Mono';margin-bottom:4px;}
+  .card .val{font-size:17px;font-weight:700;color:var(--accent);}
+  .info-box{width:100%;max-width:720px;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;padding:28px;}
+  .info-box h2{font-size:14px;letter-spacing:2px;color:var(--accent);margin-bottom:18px;}
+  .row{display:flex;justify-content:space-between;padding:11px 0;
+    border-bottom:1px solid rgba(30,58,95,.5);font-size:14px;}
+  .row:last-child{border-bottom:none;}
+  .key{color:var(--muted);font-family:'Share Tech Mono';font-size:11px;letter-spacing:1px;}
+  .role-badge{padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;}
+  .r-admin  {background:rgba(255,56,96,.15);color:#ff3860;border:1px solid rgba(255,56,96,.3);}
+  .r-manager{background:rgba(255,165,0,.15);color:#ffa500;border:1px solid rgba(255,165,0,.3);}
+  .r-user   {background:rgba(0,212,255,.15);color:#00d4ff;border:1px solid rgba(0,212,255,.3);}
+  .token-box{font-family:'Share Tech Mono';font-size:10px;color:var(--muted);
+    word-break:break-all;background:rgba(0,0,0,.3);padding:10px;border-radius:6px;
+    border:1px solid var(--border);margin-top:4px;cursor:pointer;}
+  .token-box:hover{border-color:var(--accent);}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-logo">// dashboard</span>
+  <div class="nav-links">
+    <a href="/profile">Profile</a>
+    <a href="/admin-panel"   id="lnk-admin"   style="display:none">Admin</a>
+    <a href="/manager-panel" id="lnk-manager" style="display:none">Manager</a>
+    <a href="/user-panel"    id="lnk-user">User Panel</a>
+  </div>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</nav>
+
+<h1>DASHBOARD</h1>
+<p class="sub">// authenticated session active</p>
+
+<div class="cards">
+  <div class="card"><div class="icon">🔐</div><div class="lbl">Status</div><div class="val" style="color:var(--success)">Active</div></div>
+  <div class="card"><div class="icon">👤</div><div class="lbl">User</div><div class="val" id="c-user">—</div></div>
+  <div class="card"><div class="icon">🛡️</div><div class="lbl">Role</div><div class="val" id="c-role">—</div></div>
+</div>
+
+<div class="info-box">
+  <h2>⬡ SESSION INFO</h2>
+  <div class="row"><span class="key">username</span><span id="i-user">—</span></div>
+  <div class="row"><span class="key">email</span><span id="i-email">—</span></div>
+  <div class="row"><span class="key">role</span><span id="i-role">—</span></div>
+  <div class="row"><span class="key">2fa</span><span style="color:var(--success)">✓ Verified</span></div>
+  <div class="row">
+    <span class="key">jwt token<br><small style="opacity:.6">(click to copy)</small></span>
+    <div class="token-box" id="i-token" onclick="copyToken()" title="Click to copy">—</div>
+  </div>
+</div>
+
+<script>
+const token    = localStorage.getItem('token')    || '';
+const username = localStorage.getItem('username') || '';
+const role     = localStorage.getItem('role')     || '';
+
+if (!token) { window.location.href = '/'; }
+
+// Fill static info from localStorage immediately (no flash)
+document.getElementById('c-user').textContent  = username;
+document.getElementById('c-role').textContent  = role;
+document.getElementById('i-user').textContent  = username;
+document.getElementById('i-token').textContent = token;
+
+const rc = {admin:'r-admin', manager:'r-manager', user:'r-user'};
+document.getElementById('i-role').innerHTML =
+  `<span class="role-badge ${rc[role]||'r-user'}">${role}</span>`;
+
+// Nav links
+if (role === 'admin')                       document.getElementById('lnk-admin').style.display   = '';
+if (role === 'admin' || role === 'manager') document.getElementById('lnk-manager').style.display = '';
+
+// Fetch live profile for email
+fetch('/api/profile', { headers: {'Authorization': 'Bearer ' + token} })
+  .then(r => r.json())
+  .then(d => { if (d.email) document.getElementById('i-email').textContent = d.email; })
+  .catch(() => {});  // silent fail — don't redirect
+
+function copyToken() {
+  navigator.clipboard.writeText(token).then(() => alert('Token copied!'));
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = '/';
+}
+</script>
+</body>
+</html>

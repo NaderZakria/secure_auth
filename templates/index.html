@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureAuth — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e1a; --panel:#0f1629; --border:#1e3a5f;
+    --accent:#00d4ff; --accent2:#7b2fff;
+    --success:#00ff88; --error:#ff3860;
+    --text:#c8d8f0; --muted:#4a6080;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%,rgba(0,212,255,.05) 0%,transparent 50%),
+      radial-gradient(ellipse at 80% 80%,rgba(123,47,255,.05) 0%,transparent 50%);}
+  .header{text-align:center;margin-bottom:40px;}
+  .header .logo{font-family:'Share Tech Mono';font-size:11px;letter-spacing:4px;color:var(--accent);margin-bottom:8px;}
+  .header h1{font-size:40px;font-weight:700;letter-spacing:3px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .header p{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:6px;font-family:'Share Tech Mono';}
+
+  .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:6px;margin-bottom:28px;width:100%;max-width:460px;}
+  .tab-btn{flex:1;padding:10px;background:none;border:none;color:var(--muted);
+    font-family:'Rajdhani';font-size:14px;font-weight:600;letter-spacing:1.5px;
+    text-transform:uppercase;cursor:pointer;border-radius:8px;transition:all .25s;}
+  .tab-btn.active{background:linear-gradient(135deg,rgba(0,212,255,.15),rgba(123,47,255,.15));
+    color:var(--accent);border:1px solid rgba(0,212,255,.3);}
+
+  .panel{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--border);
+    border-radius:16px;padding:36px;display:none;animation:fadeUp .35s ease;}
+  .panel.active{display:block;}
+  .panel-title{font-size:20px;font-weight:700;letter-spacing:2px;color:var(--accent);
+    margin-bottom:4px;}
+  .panel-sub{font-size:11px;color:var(--muted);letter-spacing:1px;
+    font-family:'Share Tech Mono';margin-bottom:26px;}
+
+  .field{margin-bottom:16px;}
+  label{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--muted);margin-bottom:6px;font-family:'Share Tech Mono';}
+  input,select{width:100%;padding:12px 16px;background:rgba(255,255,255,.03);
+    border:1px solid var(--border);border-radius:8px;color:var(--text);
+    font-family:'Share Tech Mono';font-size:14px;outline:none;
+    transition:border-color .2s,box-shadow .2s;}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.1);}
+  select option{background:#0f1629;}
+
+  .btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;border-radius:8px;color:#fff;font-family:'Rajdhani';font-size:16px;
+    font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+    transition:opacity .2s,transform .1s;margin-top:6px;}
+  .btn:hover{opacity:.9;} .btn:active{transform:scale(.98);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  /* result toast */
+  #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+    padding:12px 28px;border-radius:10px;font-family:'Share Tech Mono';
+    font-size:13px;letter-spacing:1px;display:none;z-index:999;
+    animation:fadeUp .3s ease;}
+  #toast.ok {background:rgba(0,255,136,.15);border:1px solid var(--success);color:var(--success);}
+  #toast.err{background:rgba(255,56,96,.15); border:1px solid var(--error);  color:var(--error);}
+
+  /* QR area */
+  #qr-area{display:none;margin-top:24px;text-align:center;}
+  #qr-area p{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);
+    letter-spacing:1px;margin-bottom:10px;}
+  #qr-area img{width:180px;height:180px;border:3px solid var(--accent);
+    border-radius:10px;padding:8px;background:#fff;}
+  #qr-area .next-hint{margin-top:12px;color:var(--accent);font-size:13px;font-weight:600;}
+
+  /* step bar */
+  .steps{display:flex;gap:8px;margin-bottom:22px;}
+  .step{flex:1;height:3px;background:var(--border);border-radius:2px;transition:background .4s;}
+  .step.done{background:var(--accent);}
+
+  /* OTP input */
+  #otp{font-size:26px;letter-spacing:10px;text-align:center;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">// secure auth system</div>
+  <h1>SECURE AUTH</h1>
+  <p>BCRYPT · JWT · TOTP · RBAC</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('register',this)">Register</button>
+  <button class="tab-btn"        onclick="switchTab('login',this)">Login</button>
+  <button class="tab-btn"        onclick="switchTab('otp',this)">2FA</button>
+</div>
+
+<!-- REGISTER -->
+<div class="panel active" id="tab-register">
+  <div class="panel-title">⬡ Register</div>
+  <div class="panel-sub">// create a new account</div>
+  <div class="field"><label>Username</label><input id="r_name" placeholder="john_doe"></div>
+  <div class="field"><label>Email</label><input id="r_email" type="email" placeholder="john@email.com"></div>
+  <div class="field"><label>Password</label><input id="r_pass" type="password" placeholder="••••••••"></div>
+  <div class="field">
+    <label>Role</label>
+    <select id="r_role">
+      <option value="user">User</option>
+      <option value="manager">Manager</option>
+      <option value="admin">Admin</option>
+    </select>
+  </div>
+  <button class="btn" id="reg-btn" onclick="register()">Create Account</button>
+
+  <div id="qr-area">
+    <p>// scan with google authenticator</p>
+    <img id="qr-img" src="" alt="QR Code">
+    <div class="next-hint">✓ Scanned? Click the <strong>Login</strong> tab to continue.</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="panel" id="tab-login">
+  <div class="panel-title">⬡ Login</div>
+  <div class="panel-sub">// step 1 of 2 — enter credentials</div>
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step" id="step2"></div>
+    <div class="step" id="step3"></div>
+  </div>
+  <div class="field"><label>Email</label><input id="l_email" type="email" placeholder="john@email.com"></div>
+  <div class="field"><label>Password</label><input id="l_pass" type="password" placeholder="••••••••"></div>
+  <button class="btn" id="login-btn" onclick="login()">Login</button>
+</div>
+
+<!-- OTP -->
+<div class="panel" id="tab-otp">
+  <div class="panel-title">⬡ 2FA Verification</div>
+  <div class="panel-sub">// step 2 of 2 — enter authenticator code</div>
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step" id="step3b"></div>
+  </div>
+  <div class="field">
+    <label>6-Digit OTP Code</label>
+    <input id="otp_code" maxlength="6" placeholder="000000" inputmode="numeric">
+  </div>
+  <button class="btn" id="otp-btn" onclick="verifyOTP()">Verify &amp; Login</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── state (in memory only, token saved to localStorage after OTP) ──
+let pendingUserId = null;
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent    = msg;
+  t.className      = type; // 'ok' or 'err'
+  t.style.display  = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// ─── REGISTER ───
+async function register() {
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true; btn.textContent = 'Registering...';
+
+  const res  = await fetch('/api/register', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      username: document.getElementById('r_name').value.trim(),
+      email:    document.getElementById('r_email').value.trim(),
+      password: document.getElementById('r_pass').value,
+      role:     document.getElementById('r_role').value
+    })
+  });
+  const data = await res.json();
+  btn.disabled = false; btn.textContent = 'Create Account';
+
+  if (data.error) { toast('✗ ' + data.error, 'err'); return; }
+
+  // Save user_id for OTP step after registration (optional direct flow)
+  pendingUserId = data.user_id;
+
+  // Show QR code
+  document.getElementById('qr-img').src = 'data:image/png;base64,' + data.qr_code;
+  document.getElementById('qr-area').style.display = 'block';
+  toast('✓ Registered! Scan the QR code now.', 'ok');
+}
+
+// ─── LOGIN ───
+async function login() {
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Verifying...';
+
+  const res  = await fetch('/api/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      email:    document.getElementById('l_email').value.trim(),
+      password: document.getElementById('l_pass').value
+    })
+  });
+  const data = await res.json();
+  btn.disabled = false; btn.textContent = 'Login';
+
+  if (data.error) { toast('✗ ' + data.error, 'err'); return; }
+
+  // Password OK — store user_id for OTP step
+  pendingUserId = data.user_id;
+  document.getElementById('step2').classList.add('done');
+  toast('✓ Password correct! Enter your 2FA code.', 'ok');
+
+  // Auto switch to OTP tab
+  setTimeout(() => {
+    switchTab('otp', document.querySelectorAll('.tab-btn')[2]);
+    document.getElementById('otp_code').focus();
+  }, 700);
+}
+
+// ─── VERIFY OTP → token issued here ───
+async function verifyOTP() {
+  if (!pendingUserId) {
+    toast('✗ Please login first.', 'err'); return;
+  }
+  const btn = document.getElementById('otp-btn');
+  btn.disabled = true; btn.textContent = 'Verifying...';
+
+  const res  = await fetch('/api/verify-otp', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      user_id: pendingUserId,
+      otp:     document.getElementById('otp_code').value.trim()
+    })
+  });
+  const data = await res.json();
+  btn.disabled = false; btn.textContent = 'Verify & Login';
+
+  if (data.error) { toast('✗ ' + data.error, 'err'); return; }
+
+  // ✅ Token received AFTER both password + OTP verified
+  localStorage.setItem('token',    data.token);
+  localStorage.setItem('role',     data.role);
+  localStorage.setItem('username', data.username);
+  document.getElementById('step3b').classList.add('done');
+  toast('✓ Login successful! Redirecting...', 'ok');
+
+  setTimeout(() => {
+    if      (data.role === 'admin')   window.location.href = '/admin-panel';
+    else if (data.role === 'manager') window.location.href = '/manager-panel';
+    else                              window.location.href = '/user-panel';
+  }, 900);
+}
+</script>
+</body>
+</html>

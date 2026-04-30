@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manager Panel — SecureAuth</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e1a;--panel:#0f1629;--border:#1e3a5f;--accent:#ffa500;--success:#00ff88;--error:#ff3860;--text:#c8d8f0;--muted:#4a6080;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:36px 20px;
+    background-image:radial-gradient(ellipse at 20% 20%,rgba(255,165,0,.04) 0%,transparent 50%);}
+  nav{width:100%;max-width:700px;display:flex;justify-content:space-between;align-items:center;
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 24px;margin-bottom:32px;}
+  .nav-logo{font-family:'Share Tech Mono';font-size:12px;color:var(--accent);letter-spacing:2px;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;
+    letter-spacing:1px;margin-left:16px;transition:color .2s;}
+  .nav-links a:hover{color:var(--accent);}
+  .logout-btn{background:none;border:1px solid var(--muted);color:var(--muted);
+    padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Rajdhani';font-size:13px;transition:all .2s;}
+  .logout-btn:hover{background:var(--error);border-color:var(--error);color:#fff;}
+  h1{font-size:30px;font-weight:700;letter-spacing:2px;
+    background:linear-gradient(135deg,#ffa500,#ff6b35);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+  .sub{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:28px;}
+  .panel{width:100%;max-width:700px;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;padding:28px;}
+  .panel h2{font-size:14px;letter-spacing:2px;color:var(--accent);margin-bottom:20px;}
+  .task{display:flex;justify-content:space-between;align-items:center;
+    padding:14px 0;border-bottom:1px solid rgba(30,58,95,.5);}
+  .task:last-child{border-bottom:none;}
+  .task-name{font-size:15px;font-weight:600;}
+  .task-meta{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);margin-top:3px;}
+  .badge{padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+  .b-progress{background:rgba(0,212,255,.15);color:#00d4ff;border:1px solid rgba(0,212,255,.3);}
+  .b-done    {background:rgba(0,255,136,.15);color:#00ff88;border:1px solid rgba(0,255,136,.3);}
+  .b-pending {background:rgba(255,165,0,.15);color:#ffa500;border:1px solid rgba(255,165,0,.3);}
+  #denied{display:none;text-align:center;padding:60px;font-family:'Share Tech Mono';color:var(--error);}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-logo">// manager_panel</span>
+  <div class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/profile">Profile</a>
+  </div>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</nav>
+
+<h1>MANAGER PANEL</h1>
+<p class="sub">// team access · admin &amp; manager only</p>
+
+<div id="denied">⛔ ACCESS DENIED<br><span style="color:var(--muted);font-size:13px">Manager or Admin role required.</span></div>
+
+<div class="panel" id="content" style="display:none">
+  <h2>⬡ TEAM TASKS</h2>
+  <div class="task">
+    <div><div class="task-name">Security Audit Q2</div><div class="task-meta">// assigned: all team</div></div>
+    <span class="badge b-progress">In Progress</span>
+  </div>
+  <div class="task">
+    <div><div class="task-name">Deploy v2.1</div><div class="task-meta">// assigned: dev team</div></div>
+    <span class="badge b-pending">Pending</span>
+  </div>
+  <div class="task">
+    <div><div class="task-name">Q3 Report</div><div class="task-meta">// assigned: manager</div></div>
+    <span class="badge b-done">Done</span>
+  </div>
+  <div class="task">
+    <div><div class="task-name">User Onboarding</div><div class="task-meta">// assigned: all users</div></div>
+    <span class="badge b-progress">In Progress</span>
+  </div>
+</div>
+
+<script>
+const token = localStorage.getItem('token') || '';
+if (!token) window.location.href = '/';
+
+fetch('/api/manager', { headers: {'Authorization': 'Bearer ' + token} })
+  .then(r => r.json())
+  .then(d => {
+    if (d.error) document.getElementById('denied').style.display  = 'block';
+    else         document.getElementById('content').style.display = 'block';
+  });
+
+function logout() { localStorage.clear(); window.location.href = '/'; }
+</script>
+</body>
+</html>

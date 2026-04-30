@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel — SecureAuth</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e1a;--panel:#0f1629;--border:#1e3a5f;--accent:#ff3860;--accent2:#00d4ff;--success:#00ff88;--error:#ff3860;--text:#c8d8f0;--muted:#4a6080;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:36px 20px;
+    background-image:radial-gradient(ellipse at 20% 20%,rgba(255,56,96,.04) 0%,transparent 50%);}
+  nav{width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:center;
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 24px;margin-bottom:32px;}
+  .nav-logo{font-family:'Share Tech Mono';font-size:12px;color:var(--accent);letter-spacing:2px;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;
+    letter-spacing:1px;margin-left:16px;transition:color .2s;}
+  .nav-links a:hover{color:var(--accent2);}
+  .logout-btn{background:none;border:1px solid var(--muted);color:var(--muted);
+    padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Rajdhani';
+    font-size:13px;transition:all .2s;}
+  .logout-btn:hover{background:var(--error);border-color:var(--error);color:#fff;}
+  h1{font-size:30px;font-weight:700;letter-spacing:2px;
+    background:linear-gradient(135deg,#ff3860,#7b2fff);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+  .sub{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:28px;}
+  .panel{width:100%;max-width:760px;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;padding:28px;}
+  .panel h2{font-size:14px;letter-spacing:2px;color:var(--accent);margin-bottom:20px;}
+  table{width:100%;border-collapse:collapse;}
+  th{font-family:'Share Tech Mono';font-size:10px;letter-spacing:2px;color:var(--muted);
+    text-align:left;padding:8px 14px;border-bottom:1px solid var(--border);text-transform:uppercase;}
+  td{padding:13px 14px;font-size:14px;border-bottom:1px solid rgba(30,58,95,.4);}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,56,96,.03);}
+  .role-badge{padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .r-admin  {background:rgba(255,56,96,.15);color:#ff3860;border:1px solid rgba(255,56,96,.3);}
+  .r-manager{background:rgba(255,165,0,.15);color:#ffa500;border:1px solid rgba(255,165,0,.3);}
+  .r-user   {background:rgba(0,212,255,.15);color:#00d4ff;border:1px solid rgba(0,212,255,.3);}
+  .s-ok  {background:rgba(0,255,136,.15);color:#00ff88;border:1px solid rgba(0,255,136,.3);padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .s-lock{background:rgba(255,56,96,.15);color:#ff3860;border:1px solid rgba(255,56,96,.3);padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .unlock-btn{background:none;border:1px solid var(--success);color:var(--success);
+    padding:4px 12px;border-radius:6px;cursor:pointer;font-family:'Rajdhani';
+    font-size:12px;transition:all .2s;}
+  .unlock-btn:hover{background:var(--success);color:#000;}
+  #denied{display:none;text-align:center;padding:60px;font-family:'Share Tech Mono';color:var(--error);}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-logo">// admin_panel</span>
+  <div class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/profile">Profile</a>
+  </div>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</nav>
+
+<h1>ADMIN PANEL</h1>
+<p class="sub">// full system access · admin only</p>
+
+<div id="denied">⛔ ACCESS DENIED<br><span style="color:var(--muted);font-size:13px">Admin role required.</span></div>
+
+<div class="panel" id="content" style="display:none">
+  <h2>⬡ ALL REGISTERED USERS</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="users-tbody"></tbody>
+  </table>
+</div>
+
+<script>
+const token = localStorage.getItem('token') || '';
+if (!token) window.location.href = '/';
+
+async function load() {
+  const res  = await fetch('/api/admin', { headers: {'Authorization': 'Bearer ' + token} });
+  const data = await res.json();
+  if (data.error) { document.getElementById('denied').style.display = 'block'; return; }
+
+  document.getElementById('content').style.display = 'block';
+  const rc = {admin:'r-admin', manager:'r-manager', user:'r-user'};
+  document.getElementById('users-tbody').innerHTML = data.users.map(u => `
+    <tr>
+      <td style="font-family:'Share Tech Mono';color:var(--muted)">${u.id}</td>
+      <td><strong>${u.username}</strong></td>
+      <td style="font-family:'Share Tech Mono';font-size:12px">${u.email}</td>
+      <td><span class="role-badge ${rc[u.role]||'r-user'}">${u.role}</span></td>
+      <td><span class="${u.locked ? 's-lock' : 's-ok'}">${u.locked ? 'Locked' : 'Active'}</span></td>
+      <td>${u.locked
+        ? `<button class="unlock-btn" onclick="unlock(${u.id})">Unlock</button>`
+        : `<span style="color:var(--muted);font-family:'Share Tech Mono';font-size:11px">—</span>`}
+      </td>
+    </tr>`).join('');
+}
+
+async function unlock(uid) {
+  const res  = await fetch(`/api/admin/unlock/${uid}`, {
+    method: 'POST', headers: {'Authorization': 'Bearer ' + token}
+  });
+  const data = await res.json();
+  alert(data.message || data.error);
+  load();
+}
+
+function logout() { localStorage.clear(); window.location.href = '/'; }
+load();
+</script>
+</body>
+</html>
